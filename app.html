@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>License Key Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --jade:       #00A86B;
+      --jade-dark:  #008755;
+      --jade-soft:  rgba(0,168,107,.12);
+      --jade-glow:  rgba(0,168,107,.3);
+      --red:        #ef4444;
+      --orange:     #f59e0b;
+      --bg:         #0d1f17;
+      --bg2:        #0a2419;
+      --card:       rgba(255,255,255,.04);
+      --border:     rgba(0,168,107,.2);
+      --text:       #ffffff;
+      --text-muted: rgba(255,255,255,.45);
+      --text-dim:   rgba(255,255,255,.25);
+      --radius:     14px;
+      --radius-sm:  8px;
+    }
+    html, body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 50%, #061510 100%);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+    }
+
+    /* ── Layout ── */
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .header-icon {
+      width: 64px; height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--jade), var(--jade-dark));
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 26px; color: #fff;
+      box-shadow: 0 6px 24px var(--jade-glow);
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 26px; font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .header p {
+      font-size: 13px; color: var(--text-muted); line-height: 1.6;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 28px 24px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+    }
+    .card-title {
+      font-size: 13px; font-weight: 700;
+      color: var(--jade);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ── Form elements ── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label {
+      font-size: 11.5px; font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+    input, select, textarea {
+      background: rgba(255,255,255,.07);
+      border: 1.5px solid rgba(255,255,255,.12);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 13px; font-family: 'Inter', sans-serif;
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--jade);
+      box-shadow: 0 0 0 3px var(--jade-soft);
+    }
+    input::placeholder { color: var(--text-dim); }
+    select option { background: #1a2e22; color: #fff; }
+
+    /* ── Duration picker ── */
+    .duration-presets {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .dur-btn {
+      padding: 6px 14px;
+      border: 1.5px solid rgba(255,255,255,.15);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all .18s;
+    }
+    .dur-btn:hover { border-color: var(--jade); color: var(--jade); }
+    .dur-btn.active {
+      background: var(--jade-soft);
+      border-color: var(--jade);
+      color: var(--jade);
+    }
+
+    /* ── Generate button ── */
+    .btn-generate {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--jade), var(--jade-dark));
+      border: none; border-radius: var(--radius-sm);
+      color: #fff; font-size: 15px; font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer; letter-spacing: .3px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 4px 18px var(--jade-glow);
+      transition: transform .15s, box-shadow .15s;
+      margin-top: 6px;
+    }
+    .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--jade-glow); }
+    .btn-generate:active { transform: translateY(0); }
+
+    /* ── Output code box ── */
+    .output-wrap { display: none; }
+    .output-wrap.visible { display: block; }
+
+    .code-display {
+      background: rgba(0,0,0,.35);
+      border: 2px solid var(--jade);
+      border-radius: var(--radius-sm);
+      padding: 20px 18px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .code-label {
+      font-size: 11px; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .8px;
+      margin-bottom: 10px;
+    }
+    .code-value {
+      font-family: 'Courier New', monospace;
+      font-size: 22px; font-weight: 700;
+      color: var(--jade);
+      letter-spacing: 2.5px;
+      word-break: break-all;
+    }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px;
+      background: var(--jade-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--jade);
+      font-size: 12px; padding: 5px 10px; cursor: pointer;
+      transition: background .18s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .copy-btn:hover { background: rgba(0,168,107,.22); }
+    .copy-btn.copied { color: #fff; background: var(--jade); border-color: var(--jade); }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .meta-item {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .meta-item .mi-label {
+      font-size: 10px; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .6px;
+      margin-bottom: 5px;
+    }
+    .meta-item .mi-value {
+      font-size: 13px; font-weight: 700; color: var(--text);
+    }
+    .meta-item .mi-value.green { color: var(--jade); }
+    .meta-item .mi-value.orange { color: var(--orange); }
+
+    /* ── History log ── */
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-item {
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .history-item:first-child { border-color: var(--jade); background: var(--jade-soft); }
+    .hi-code {
+      font-family: 'Courier New', monospace;
+      font-size: 13px; font-weight: 700; color: var(--jade);
+      flex: 1; letter-spacing: 1px;
+    }
+    .hi-meta { font-size: 11px; color: var(--text-muted); line-height: 1.6; }
+    .hi-status {
+      font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 20px;
+    }
+    .hi-status.active { background: rgba(0,168,107,.18); color: var(--jade); }
+    .hi-status.expired { background: rgba(239,68,68,.15); color: var(--red); }
+    .hi-copy {
+      background: none; border: 1px solid rgba(255,255,255,.12);
+      border-radius: 6px; color: var(--text-muted);
+      font-size: 11px; padding: 4px 9px; cursor: pointer;
+      transition: all .15s; white-space: nowrap;
+    }
+    .hi-copy:hover { border-color: var(--jade); color: var(--jade); }
+
+    .empty-history {
+      text-align: center; padding: 24px;
+      font-size: 13px; color: var(--text-dim);
+    }
+
+    /* ── Settings note ── */
+    .settings-note {
+      background: rgba(245,158,11,.08);
+      border: 1px solid rgba(245,158,11,.25);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 12px; color: rgba(245,158,11,.9);
+      line-height: 1.6; margin-top: 6px;
+    }
+    .settings-note i { margin-right: 5px; }
+
+    /* ── Validate section ── */
+    .validate-result {
+      display: none; margin-top: 14px;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 13px; line-height: 1.7;
+    }
+    .validate-result.valid {
+      display: block;
+      background: rgba(0,168,107,.12);
+      border: 1px solid rgba(0,168,107,.35);
+      color: #6ee7b7;
+    }
+    .validate-result.invalid {
+      display: block;
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.3);
+      color: #fca5a5;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; }
+      .meta-grid { grid-template-columns: 1fr 1fr; }
+      .code-value { font-size: 16px; letter-spacing: 1.5px; }
+      .history-item { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon"><i class="fas fa-key"></i></div>
+    <h1>License Key Generator</h1>
+    <p>Generate time-limited activation codes for your POS deployments.<br/>This tool is for your use only — keep it private.</p>
+  </div>
+
+  <!-- Settings card -->
+  <div class="card">
+    <div class="card-title"><i class="fas fa-sliders-h"></i> Generator Settings</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Secret Key</label>
+        <input type="password" id="secretKey" value="VelirraSecret2025#POS" placeholder="Your secret key" />
+      </div>
+      <div class="form-group">
+        <label>Code Prefix</label>
+        <input type="text" id="codePrefix" value="VLR" placeholder="e.g. VLR" maxlength="6" />
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>License Duration</label>
+      <div class="duration-presets" id="durationPresets">
+        <button class="dur-btn" data-ms="120000">2 min (test)</button>
+        <button class="dur-btn" data-ms="604800000">7 days</button>
+        <button class="dur-btn active" data-ms="2592000000">30 days</button>
+        <button class="dur-btn" data-ms="7776000000">90 days</button>
+        <button class="dur-btn" data-ms="31536000000">1 year</button>
+        <button class="dur-btn" data-ms="custom">Custom</button>
+      </div>
+      <input type="number" id="customDays" placeholder="Enter custom days (e.g. 45)" min="1" style="display:none;" />
+    </div>
+
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Customer / Shop Name <span style="color:var(--text-dim);font-weight:400;">(for your records)</span></label>
+        <input type="text" id="customerName" placeholder="e.g. Bizafah Karachi, Shop A..." />
+      </div>
+    </div>
+
+    <div class="settings-note">
+      <i class="fas fa-info-circle"></i>
+      Make sure the <strong>Secret Key</strong> and <strong>Code Prefix</strong> here match the values in <code>config.js</code> of each deployed POS app. If they don't match, generated codes will be rejected.
+    </div>
+
+    <button class="btn-generate" onclick="handleGenerate()">
+      <i class="fas fa-bolt"></i> Generate Activation Code
+    </button>
+  </div>
+
+  <!-- Output -->
+  <div class="card output-wrap" id="outputCard">
+    <div class="card-title"><i class="fas fa-check-circle"></i> Generated Code</div>
+
+    <div class="code-display">
+      <div class="code-label">Activation Code — send this to your customer</div>
+      <div class="code-value" id="outputCode">—</div>
+      <button class="copy-btn" id="copyBtn" onclick="copyCode()">
+        <i class="fas fa-copy"></i> Copy
+      </button>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="mi-label">Issued At</div>
+        <div class="mi-value" id="metaIssued">—</div>
+      </div>
+      <div class="meta-item">
+        <div class="mi-label">Expires At</div>
+        <div class="mi-value orange" id="metaExpires">—</div>
+      </div>
+      <div class="meta-item">
+        <div class="mi-label">Valid For</div>
+        <div class="mi-value green" id="metaDuration">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Validate -->
+  <div class="card">
+    <div class="card-title"><i class="fas fa-shield-alt"></i> Validate a Code</div>
+    <div class="form-row single">
+      <div class="form-group">
+        <label>Paste a code to check</label>
+        <input type="text" id="validateInput" placeholder="VLR-XXXXXXXX-XXXXXXXX" oninput="handleValidateInput(this)" style="font-family:'Courier New',monospace;letter-spacing:1.5px;font-size:14px;" />
+      </div>
+    </div>
+    <div class="validate-result" id="validateResult"></div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="card-title"><i class="fas fa-history"></i> Generated This Session</div>
+    <div class="history-list" id="historyList">
+      <div class="empty-history">No codes generated yet this session.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// Core crypto (same as license.js)
+// ─────────────────────────────────────────────
+function _hash(str) {
+  var h = 5381;
+  for (var i = 0; i < str.length; i++) {
+    h = ((h << 5) + h) + str.charCodeAt(i);
+    h = h & 0xFFFFFFFF;
+  }
+  return h >>> 0;
+}
+
+function _hex(n, len) {
+  var h = (n >>> 0).toString(16).toUpperCase();
+  while (h.length < len) h = '0' + h;
+  return h.slice(-len);
+}
+
+function generateCode(secret, prefix, issuedAt) {
+  var sh      = _hash(secret);
+  var part1   = (issuedAt & 0xFFFFFFFF) ^ sh;
+  var high32  = Math.floor(issuedAt / 0x100000000);
+  var part2   = (high32 + sh) & 0xFFFFFFFF;
+  return prefix.toUpperCase() + '-' + _hex(part1, 8) + '-' + _hex(part2, 8);
+}
+
+function validateCode(secret, prefix, code, durationMs) {
+  if (!code) return { valid: false, reason: 'No code.' };
+  var clean   = code.trim().toUpperCase();
+  var pfx     = prefix.toUpperCase();
+  var pattern = new RegExp('^' + pfx + '-([0-9A-F]{8})-([0-9A-F]{8})$');
+  var match   = clean.match(pattern);
+  if (!match) return { valid: false, reason: 'Invalid format or wrong prefix.' };
+
+  var sh       = _hash(secret);
+  var p1       = parseInt(match[1], 16);
+  var p2       = parseInt(match[2], 16);
+  var low32    = (p1 ^ sh) >>> 0;
+  var high32   = ((p2 - sh) & 0xFFFFFFFF) >>> 0;
+  var issuedAt = high32 * 0x100000000 + low32;
+
+  var expH  = Math.floor(issuedAt / 0x100000000);
+  var expP2 = (expH + sh) & 0xFFFFFFFF;
+  if (expP2 !== p2) {
+    issuedAt = (high32 - 1) * 0x100000000 + low32;
+    expH     = Math.floor(issuedAt / 0x100000000);
+    expP2    = (expH + sh) & 0xFFFFFFFF;
+    if (expP2 !== p2) return { valid: false, reason: 'Code is invalid or tampered.' };
+  }
+
+  var MIN = 1577836800000, MAX = 4102444800000;
+  if (issuedAt < MIN || issuedAt > MAX)
+    return { valid: false, reason: 'Invalid timestamp in code.' };
+
+  var expiresAt = issuedAt + durationMs;
+  var now       = Date.now();
+
+  if (now > expiresAt) {
+    return {
+      valid: false, expired: true,
+      reason: 'Expired on ' + fmt(expiresAt) + '.',
+      issuedAt: issuedAt, expiresAt: expiresAt
+    };
+  }
+
+  return { valid: true, issuedAt: issuedAt, expiresAt: expiresAt };
+}
+
+// ─────────────────────────────────────────────
+// Duration helpers
+// ─────────────────────────────────────────────
+var _selectedMs = 2592000000; // 30 days default
+
+document.querySelectorAll('.dur-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.dur-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    var ms = btn.getAttribute('data-ms');
+    if (ms === 'custom') {
+      document.getElementById('customDays').style.display = 'block';
+      _selectedMs = 0;
+    } else {
+      document.getElementById('customDays').style.display = 'none';
+      _selectedMs = parseInt(ms, 10);
+    }
+  });
+});
+
+document.getElementById('customDays').addEventListener('input', function() {
+  var days = parseFloat(this.value);
+  _selectedMs = days > 0 ? Math.round(days * 24 * 60 * 60 * 1000) : 0;
+});
+
+function getDurationMs() {
+  var active = document.querySelector('.dur-btn.active');
+  if (active && active.getAttribute('data-ms') === 'custom') {
+    return _selectedMs;
+  }
+  return _selectedMs;
+}
+
+function durationLabel(ms) {
+  var mins  = ms / 60000;
+  var hours = ms / 3600000;
+  var days  = ms / 86400000;
+  if (days >= 1) return days % 1 === 0 ? days + ' day' + (days > 1 ? 's' : '') : days.toFixed(1) + ' days';
+  if (hours >= 1) return hours.toFixed(1) + ' hours';
+  return mins.toFixed(0) + ' minutes';
+}
+
+// ─────────────────────────────────────────────
+// Date formatting
+// ─────────────────────────────────────────────
+function fmt(ts) {
+  return new Date(ts).toLocaleString('en-PK', {
+    year: 'numeric', month: 'short', day: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+function fmtDate(ts) {
+  return new Date(ts).toLocaleDateString('en-PK', {
+    year: 'numeric', month: 'short', day: 'numeric'
+  });
+}
+
+// ─────────────────────────────────────────────
+// Session history
+// ─────────────────────────────────────────────
+var _history = [];
+
+function addToHistory(entry) {
+  _history.unshift(entry);
+  renderHistory();
+}
+
+function renderHistory() {
+  var list = document.getElementById('historyList');
+  if (_history.length === 0) {
+    list.innerHTML = '<div class="empty-history">No codes generated yet this session.</div>';
+    return;
+  }
+  list.innerHTML = _history.map(function(e, i) {
+    var now       = Date.now();
+    var isActive  = now < e.expiresAt;
+    var status    = isActive ? 'active' : 'expired';
+    var statusTxt = isActive ? 'Active' : 'Expired';
+    return '<div class="history-item">' +
+      '<div style="flex:1;">' +
+        '<div class="hi-code">' + e.code + '</div>' +
+        '<div class="hi-meta">' +
+          (e.customer ? '<strong>' + e.customer + '</strong> · ' : '') +
+          'Expires ' + fmtDate(e.expiresAt) + ' · ' + durationLabel(e.durationMs) +
+        '</div>' +
+      '</div>' +
+      '<span class="hi-status ' + status + '">' + statusTxt + '</span>' +
+      '<button class="hi-copy" onclick="copyHistoryCode(' + i + ', this)">' +
+        '<i class="fas fa-copy"></i> Copy' +
+      '</button>' +
+    '</div>';
+  }).join('');
+}
+
+function copyHistoryCode(idx, btn) {
+  var code = _history[idx].code;
+  navigator.clipboard.writeText(code).then(function() {
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(function() { btn.innerHTML = '<i class="fas fa-copy"></i> Copy'; }, 2000);
+  });
+}
+
+// ─────────────────────────────────────────────
+// Generate
+// ─────────────────────────────────────────────
+function handleGenerate() {
+  var secret   = document.getElementById('secretKey').value.trim();
+  var prefix   = document.getElementById('codePrefix').value.trim().toUpperCase();
+  var customer = document.getElementById('customerName').value.trim();
+  var durMs    = getDurationMs();
+
+  if (!secret) { alert('Secret key is required.'); return; }
+  if (!prefix) { alert('Code prefix is required.'); return; }
+  if (!durMs || durMs <= 0) { alert('Select or enter a valid duration.'); return; }
+
+  var issuedAt  = Date.now();
+  var expiresAt = issuedAt + durMs;
+  var code      = generateCode(secret, prefix, issuedAt);
+
+  // Show output card
+  document.getElementById('outputCode').textContent = code;
+  document.getElementById('metaIssued').textContent  = fmtDate(issuedAt);
+  document.getElementById('metaExpires').textContent = fmtDate(expiresAt);
+  document.getElementById('metaDuration').textContent = durationLabel(durMs);
+  document.getElementById('outputCard').classList.add('visible');
+
+  // Reset copy button
+  var cb = document.getElementById('copyBtn');
+  cb.className = 'copy-btn';
+  cb.innerHTML = '<i class="fas fa-copy"></i> Copy';
+
+  // Add to history
+  addToHistory({ code: code, issuedAt: issuedAt, expiresAt: expiresAt, durationMs: durMs, customer: customer });
+
+  // Scroll to output
+  document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ─────────────────────────────────────────────
+// Copy
+// ─────────────────────────────────────────────
+function copyCode() {
+  var code = document.getElementById('outputCode').textContent;
+  if (!code || code === '—') return;
+  navigator.clipboard.writeText(code).then(function() {
+    var btn = document.getElementById('copyBtn');
+    btn.className = 'copy-btn copied';
+    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    setTimeout(function() {
+      btn.className = 'copy-btn';
+      btn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+    }, 2500);
+  });
+}
+
+// ─────────────────────────────────────────────
+// Validate
+// ─────────────────────────────────────────────
+function handleValidateInput(inp) {
+  var raw    = inp.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '');
+  inp.value  = raw;
+
+  var result = document.getElementById('validateResult');
+
+  if (raw.length < 10) {
+    result.className = 'validate-result';
+    return;
+  }
+
+  var secret = document.getElementById('secretKey').value.trim();
+  var prefix = document.getElementById('codePrefix').value.trim().toUpperCase();
+  var durMs  = getDurationMs() || 2592000000; // fallback 30d for validation display
+
+  var r = validateCode(secret, prefix, raw, durMs);
+
+  if (r.valid) {
+    result.className = 'validate-result valid';
+    result.innerHTML =
+      '<i class="fas fa-check-circle"></i> <strong>Valid code.</strong><br/>' +
+      'Issued: ' + fmt(r.issuedAt) + '<br/>' +
+      'Expires: ' + fmt(r.expiresAt) + '<br/>' +
+      'Remaining: ' + durationLabel(r.expiresAt - Date.now());
+  } else if (r.expired) {
+    result.className = 'validate-result invalid';
+    result.innerHTML =
+      '<i class="fas fa-clock"></i> <strong>Expired.</strong> ' + r.reason + '<br/>' +
+      'Was issued: ' + fmt(r.issuedAt);
+  } else {
+    result.className = 'validate-result invalid';
+    result.innerHTML = '<i class="fas fa-times-circle"></i> <strong>Invalid.</strong> ' + r.reason;
+  }
+}
+
+// ─────────────────────────────────────────────
+// Enter key on generate fields
+// ─────────────────────────────────────────────
+document.getElementById('customerName').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') handleGenerate();
+});
+</script>
+</body>
+</html>
